@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>happy birthday! 🎂</title>
+    <style>
+        :root {
+            --cake-color: #ff9ff3;
+            --frosting: #feca57;
+        }
+
+        body {
+            background: #2d3436;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            color: white;
+        }
+
+        /* --- SURPRISE BUTTON --- */
+        #surpriseBtn {
+            padding: 20px 40px;
+            font-size: 24px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: transform 0.3s, opacity 0.5s;
+            z-index: 100;
+        }
+
+        #surpriseBtn:hover { transform: scale(1.1); }
+        .hidden { display: none !important; }
+
+        /* --- 3D CAKE CONTAINER --- */
+        .stage {
+            perspective: 1000px;
+            margin-top: 50px;
+            display: none; /* Shown after click */
+        }
+
+        .cake {
+            position: relative;
+            width: 200px;
+            height: 150px;
+            transform-style: preserve-3d;
+            animation: rotateCake 10s linear infinite;
+        }
+
+        @keyframes rotateCake {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        /* Cake Layers */
+        .layer {
+            position: absolute;
+            width: 200px;
+            height: 100px;
+            background: var(--cake-color);
+            border-radius: 50%;
+            border: 4px solid rgba(0,0,0,0.1);
+        }
+
+        .top { transform: translateY(-50px) rotateX(90deg); background: var(--frosting); }
+        .bottom { transform: translateY(50px) rotateX(90deg); }
+        
+        .side {
+            position: absolute;
+            width: 200px;
+            height: 100px;
+            background: var(--cake-color);
+            background: linear-gradient(to bottom, var(--cake-color), #f368e0);
+            border-radius: 0;
+        }
+
+        /* Candle */
+        .candle {
+            position: absolute;
+            width: 10px;
+            height: 50px;
+            background: white;
+            left: 95px;
+            top: -80px;
+            z-index: 10;
+        }
+
+        .flame {
+            position: absolute;
+            width: 15px;
+            height: 20px;
+            background: orange;
+            border-radius: 50%;
+            top: -25px;
+            left: -2px;
+            box-shadow: 0 0 15px orange;
+            animation: flicker 0.1s infinite;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        h1 { opacity: 0; transition: 2s; margin-top: 20px;}
+        .reveal h1 { opacity: 1; }
+
+    </style>
+</head>
+<body id="body">
+
+    <button id="surpriseBtn" onclick="revealSurprise()">CLICK FOR A SURPRISE! 🎁</button>
+
+    <div class="stage" id="cakeStage">
+        <div class="cake">
+            <div class="layer top"></div>
+            <div class="layer side"></div>
+            <div class="candle"><div class="flame"></div></div>
+        </div>
+    </div>
+
+    <h1 id="bdayText">HAPPY BIRTHDAY laikha! 🎂✨</h1>
+
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <script>
+        function revealSurprise() {
+            // 1. Hide the button
+            document.getElementById('surpriseBtn').classList.add('hidden');
+            
+            // 2. Show the Cake and Text
+            document.getElementById('cakeStage').style.display = 'block';
+            document.body.classList.add('reveal');
+            document.getElementById('body').style.background = '#fd79a8'; // Change BG color
+
+            // 3. Trigger 3D Poppers (Confetti)
+            var duration = 5 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+              return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+              var timeLeft = animationEnd - Date.now();
+
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+
+              var particleCount = 50 * (timeLeft / duration);
+              // Popper from the left side
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+              // Popper from the right side
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+    </script>
+</body>
+</html>
